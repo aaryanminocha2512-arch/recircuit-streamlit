@@ -1,0 +1,301 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ReCircuit E-Waste Assistant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow app column (phone-first) with three hash-routed views: prototype, flow, report */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#14302b; --muted:#5b6f6a; --line:#d6dfdc;
+  --teal:#0f5c52; --copper:#b8642b; --copper-soft:#f6e6da; --teal-soft:#e1efec;
+  --danger:#b3261e; --danger-soft:#fbe4e2; --ok:#2e7d4f; --ok-soft:#e2f2e8;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1716; --surface:#16211f; --ink:#e3ece9; --muted:#9db0ab; --line:#2a3a37;
+  --teal:#5cc3b2; --copper:#e39a62; --copper-soft:#3a2617; --teal-soft:#16302c;
+  --danger:#f28b82; --danger-soft:#3b1b19; --ok:#7fd3a0; --ok-soft:#173225; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1716; --surface:#16211f; --ink:#e3ece9; --muted:#9db0ab; --line:#2a3a37;
+  --teal:#5cc3b2; --copper:#e39a62; --copper-soft:#3a2617; --teal-soft:#16302c;
+  --danger:#f28b82; --danger-soft:#3b1b19; --ok:#7fd3a0; --ok-soft:#173225; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body)}
+.wrap{max-width:760px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header.top{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px}
+.chip-logo{width:34px;height:34px;border-radius:8px;background:var(--teal);display:grid;place-items:center}
+.chip-logo svg{width:20px;height:20px}
+h1{font:800 1.7rem/1.1 var(--f-display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font:700 1.25rem/1.2 var(--f-display);margin:0 0 10px;text-wrap:balance}
+h3{font:600 1rem/1.3 var(--f-body);margin:0 0 6px}
+.sub{color:var(--muted);margin:0;max-width:62ch}
+.meta{font:12px var(--f-mono);color:var(--muted)}
+nav.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:14px 0 18px;overflow-x:auto}
+nav.tabs a{padding:10px 12px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--copper)}
+nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+select,input[type=text]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.upload{border:1.5px dashed var(--line);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.upload img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.upload input{font-size:13px;max-width:100%}
+.btn{appearance:none;border:0;border-radius:8px;padding:12px 16px;font:600 15px var(--f-body);cursor:pointer;background:var(--teal);color:var(--surface)}
+.btn.alt{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.verdict{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:10px;background:var(--teal-soft)}
+.verdict .tag{font:600 12px var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--teal)}
+.verdict strong{font:700 1.3rem/1.2 var(--f-display);display:block}
+.alert{padding:12px 14px;border-radius:10px;background:var(--danger-soft);color:var(--ink);border-left:4px solid var(--danger)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:480px){.stats{grid-template-columns:1fr 1fr}}
+.stat{padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.stat .v{font:500 1.15rem var(--f-mono);font-variant-numeric:tabular-nums;color:var(--copper)}
+.stat .k{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.h{background:var(--danger-soft);color:var(--danger)}
+.pill.r{background:var(--copper-soft);color:var(--copper)}
+.centers{display:flex;flex-direction:column;gap:8px}
+.center{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+.center .d{font:13px var(--f-mono);color:var(--muted)}
+.center.sel{border-color:var(--teal);background:var(--teal-soft)}
+.points{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:10px;background:var(--copper-soft);flex-wrap:wrap}
+.points b{font:500 1.4rem var(--f-mono);color:var(--copper)}
+.note{font-size:12.5px;color:var(--muted)}
+.toast{padding:12px 14px;border-radius:10px;background:var(--ok-soft);border-left:4px solid var(--ok)}
+/* flow */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+.arrow{align-self:center;color:var(--copper);font:600 1.4rem var(--f-mono)}
+.stage{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface)}
+.stage .lab{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--copper)}
+.stage ul{margin:8px 0 0;padding-left:18px}
+.stage li{margin-bottom:3px}
+@media (max-width:640px){.flow{grid-template-columns:1fr}.arrow{justify-self:center;transform:rotate(90deg)}}
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:640px){.arch{grid-template-columns:1fr 1fr}}
+.layer{padding:10px;border-radius:10px;background:var(--teal-soft);font-size:13.5px}
+.layer b{display:block;color:var(--teal);font-size:12px;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.06em}
+/* report */
+.q{border-top:1px solid var(--line);padding-top:14px}
+.q:first-child{border-top:0;padding-top:0}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.qnum{font:600 12px var(--f-mono);color:var(--copper);letter-spacing:.06em}
+.ans{white-space:pre-line;max-width:68ch;margin:6px 0 0}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="chip-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
+      <h1>ReCircuit</h1>
+    </div>
+    <p class="sub">An AI assistant that tells you what to do with an old electronic device: reuse, repair or recycle, and where to take it safely.</p>
+    <span class="meta">BCS508 · EVS Assignment · Problem: Improper disposal of e-waste · Aryan Minocha, ISE</span>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#app" data-v="app">Prototype</a>
+    <a href="#how" data-v="how">How it works</a>
+    <a href="#report" data-v="report">Assignment answers</a>
+  </nav>
+
+  <!-- PROTOTYPE -->
+  <section id="v-app" class="stack">
+    <div class="panel stack">
+      <h2>Scan your device</h2>
+      <div class="upload">
+        <img id="preview" alt="" hidden>
+        <div style="min-width:0">
+          <label for="photo">Device photo (optional)</label>
+          <input type="file" id="photo" accept="image/*">
+          <div class="note">In the full app a CNN model reads the photo. In this prototype, the device type below stands in for the model's prediction.</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div><label for="dev">Device type</label>
+          <select id="dev">
+            <option value="phone">Smartphone</option>
+            <option value="laptop">Laptop</option>
+            <option value="tablet">Tablet</option>
+            <option value="battery">Loose battery / power bank</option>
+            <option value="charger">Charger / cables</option>
+            <option value="crt">CRT TV / monitor</option>
+          </select></div>
+        <div><label for="age">Age of device</label>
+          <select id="age">
+            <option value="2">Under 3 years</option>
+            <option value="4" selected>3 to 5 years</option>
+            <option value="7">More than 5 years</option>
+          </select></div>
+        <div><label for="cond">Condition</label>
+          <select id="cond">
+            <option value="work">Works fine</option>
+            <option value="minor" selected>Minor fault (screen, battery drains, port)</option>
+            <option value="dead">Dead / will not turn on</option>
+          </select></div>
+        <div><label for="swell">Battery swollen or leaking?</label>
+          <select id="swell">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select></div>
+      </div>
+      <button class="btn" id="go">Analyse device</button>
+    </div>
+
+    <div class="panel stack" id="result" aria-live="polite"></div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="v-how" class="stack" hidden>
+    <div class="panel stack">
+      <h2>Input → Processing → Output</h2>
+      <div class="flow">
+        <div class="stage"><div class="lab">Input</div><ul>
+          <li>Photo of the device</li><li>Device type, brand, age</li><li>Condition and battery state</li><li>User location (GPS / PIN code)</li></ul></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="stage"><div class="lab">Processing</div><ul>
+          <li>CNN (MobileNetV2) classifies the device from the photo</li><li>Rule engine picks Reuse / Repair / Recycle</li><li>Material lookup estimates toxic and recoverable content</li><li>Distance search finds nearest authorised recycler</li></ul></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="stage"><div class="lab">Output</div><ul>
+          <li>Clear action to take</li><li>Hazard warnings</li><li>Metals recovered and CO₂ avoided</li><li>Nearby centres, pickup booking, green points</li></ul></div>
+      </div>
+    </div>
+
+    <div class="panel stack">
+      <h2>Decision rules</h2>
+      <table>
+        <thead><tr><th>Condition</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Battery swollen or leaking</td><td><span class="pill h">Hazard</span> Do not bin. Hand over to an authorised recycler only.</td></tr>
+          <tr><td>Works fine and under 5 years old</td><td>Reuse: donate or resell</td></tr>
+          <tr><td>Minor fault and up to 5 years old</td><td>Repair at a local repair shop</td></tr>
+          <tr><td>Dead, or older than 5 years</td><td>Recycle at an authorised centre</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel stack">
+      <h2>System architecture</h2>
+      <div class="arch">
+        <div class="layer"><b>Frontend</b>Web / mobile app (HTML, CSS, JS)</div>
+        <div class="layer"><b>Backend</b>FastAPI (Python) REST API</div>
+        <div class="layer"><b>AI model</b>MobileNetV2 image classifier (TensorFlow)</div>
+        <div class="layer"><b>Data</b>SQLite: devices, recyclers, pickups, points</div>
+      </div>
+      <p class="note">Maps API gives distances to recyclers. Recycler list is loaded from the CPCB list of authorised e-waste dismantlers and recyclers.</p>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section id="v-report" class="stack" hidden>
+    <div class="panel stack" id="answers"></div>
+  </section>
+</div>
+
+<script>
+const DEV = {
+  phone:  {name:"Smartphone", co2:16, haz:["Lithium-ion battery","Lead (solder)","Brominated flame retardants"], rec:[["Copper",15],["Silver",0.3],["Gold",0.03],["Cobalt (battery)",5]]},
+  laptop: {name:"Laptop", co2:60, haz:["Lithium-ion battery","Lead (solder)","Mercury (old backlights)","Cadmium"], rec:[["Copper",200],["Aluminium",300],["Silver",1],["Gold",0.2]]},
+  tablet: {name:"Tablet", co2:30, haz:["Lithium-ion battery","Lead (solder)"], rec:[["Copper",40],["Aluminium",150],["Silver",0.5],["Gold",0.08]]},
+  battery:{name:"Battery / power bank", co2:4, haz:["Lithium (fire risk)","Electrolyte chemicals"], rec:[["Cobalt",8],["Lithium",3],["Nickel",5]]},
+  charger:{name:"Charger / cables", co2:2, haz:["PVC insulation (toxic smoke if burned)"], rec:[["Copper",30],["Plastic",60]]},
+  crt:    {name:"CRT TV / monitor", co2:40, haz:["Lead in glass (up to ~2 kg)","Phosphor coatings","Cadmium"], rec:[["Copper",500],["Steel",2000],["Glass",8000]]}
+};
+const CENTRES = [
+  {n:"Example Recycler A (authorised dismantler)", d:2.4, p:true},
+  {n:"Example Collection Point B (electronics store)", d:3.8, p:false},
+  {n:"Example Recycler C (authorised recycler)", d:7.1, p:true}
+];
+const $ = id => document.getElementById(id);
+
+$("photo").addEventListener("change", e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = () => { $("preview").src = r.result; $("preview").hidden = false; }; r.readAsDataURL(f);
+});
+
+function decide(age, cond, swell){
+  if (swell==="yes") return {a:"Recycle safely", t:"Hazardous", why:"A swollen or leaking battery can catch fire. Keep it away from heat and hand it to an authorised recycler only."};
+  if (cond==="work" && age<5) return {a:"Reuse it", t:"Reuse", why:"The device still works. Donating or reselling it keeps it in use and avoids making a new one."};
+  if (cond==="minor" && age<=5) return {a:"Repair it", t:"Repair", why:"A small fault is usually cheap to fix. Repair adds years of life to the device."};
+  return {a:"Recycle it", t:"Recycle", why:"The device is dead or too old to be worth fixing. An authorised recycler can recover its metals safely."};
+}
+
+function analyse(){
+  const k=$("dev").value, d=DEV[k], age=+$("age").value, cond=$("cond").value, swell=$("swell").value;
+  const v = decide(age, cond, swell);
+  const recycle = v.t==="Recycle" || v.t==="Hazardous";
+  const pts = recycle ? 50 : 30;
+  const conf = 86 + Math.floor(Math.random()*10);
+  $("result").innerHTML = `
+    <div class="meta">Detected: ${d.name} · model confidence ${conf}% (simulated)</div>
+    <div class="verdict"><div><span class="tag">${v.t}</span><strong>${v.a}</strong><div>${v.why}</div></div></div>
+    ${d.haz.length ? `<div class="alert"><b>Never throw this in household waste or burn it.</b> It contains: ${d.haz.join(", ")}.</div>`:""}
+    <div class="stats">
+      <div class="stat"><div class="v">~${d.co2} kg</div><div class="k">CO₂ avoided vs. making new</div></div>
+      <div class="stat"><div class="v">${d.haz.length}</div><div class="k">Toxic substances kept out of soil</div></div>
+      <div class="stat"><div class="v">+${pts}</div><div class="k">Green points on hand-over</div></div>
+    </div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Material</th><th>Type</th><th>Approx. amount</th></tr></thead>
+      <tbody>
+        ${d.haz.map(h=>`<tr><td>${h}</td><td><span class="pill h">Hazardous</span></td><td class="num">handled safely</td></tr>`).join("")}
+        ${d.rec.map(r=>`<tr><td>${r[0]}</td><td><span class="pill r">Recoverable</span></td><td class="num">${r[1]} g</td></tr>`).join("")}
+      </tbody></table></div>
+    <p class="note">Amounts are rough estimates for a typical device, for illustration only.</p>
+    <h3>${recycle ? "Nearest drop-off points" : "If you still want to recycle later"}</h3>
+    <div class="centers">${CENTRES.map((c,i)=>`
+      <div class="center" data-i="${i}"><div><div>${c.n}</div><div class="d">${c.d} km${c.p?" · free pickup":""}</div></div>
+      ${c.p?`<button class="btn sm alt" data-pick="${i}">Book pickup</button>`:""}</div>`).join("")}</div>
+    <p class="note">Centre names are placeholders. The real app loads them from the CPCB authorised recycler list.</p>
+    <div id="done"></div>`;
+  document.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll(".center").forEach(c=>c.classList.remove("sel"));
+    b.closest(".center").classList.add("sel");
+    const c=CENTRES[+b.dataset.pick];
+    $("done").innerHTML=`<div class="toast">Pickup requested from <b>${c.n}</b> for tomorrow, 10 am to 1 pm. You earn <b>+${pts} green points</b> once the device is collected.</div>`;
+  }));
+}
+$("go").addEventListener("click", analyse);
+analyse();
+
+/* Assignment answers */
+const ANS = [
+ ["1. Environmental problem selected", "Improper disposal of electronic waste (e-waste)."],
+ ["2. Proposed digital solution", "ReCircuit: an AI-based web/mobile app that helps people handle old electronics correctly. The user takes a photo of a device and answers 3 quick questions. The app identifies the device, tells the user whether to reuse, repair or recycle it, warns about toxic parts like batteries, shows the metals that can be recovered, and finds the nearest authorised e-waste recycler with an option to book a free pickup. Users earn green points for every device handed over, which encourages correct disposal."],
+ ["3. Technologies used", "• Artificial Intelligence / Machine Learning: CNN image classifier (MobileNetV2, transfer learning) to identify the device from a photo\n• Web / mobile application: HTML, CSS, JavaScript frontend\n• Backend: Python FastAPI (REST API)\n• Database: SQLite (devices, recyclers, pickups, user points)\n• Maps / location services: to find the nearest authorised recycler"],
+ ["4. Input data required and sources", "• Device photo: taken by the user with the phone camera\n• Device type, brand, age, condition, battery state: entered by the user\n• User location: phone GPS or PIN code\n• List of authorised e-waste dismantlers and recyclers: Central Pollution Control Board (CPCB) and State Pollution Control Board lists\n• Material composition of devices (metals, toxic parts): published e-waste studies and manufacturer environmental reports\n• Training images for the AI model: public e-waste image datasets (e.g., Kaggle) plus images collected by the app"],
+ ["5. How the system works (Input → Processing → Output)", "INPUT: Photo of the device, device age, condition, battery state and user location.\n\nPROCESSING:\n1. The CNN model classifies the photo into a device category (phone, laptop, battery, etc.).\n2. A rule engine decides the action: swollen battery → hazardous, recycle safely; working and under 5 years → reuse; minor fault → repair; dead or old → recycle.\n3. A material lookup table estimates the toxic substances and recoverable metals in the device.\n4. A distance search finds the nearest authorised recyclers from the database.\n\nOUTPUT: A clear action (Reuse / Repair / Recycle), hazard warnings, estimated metals recovered and CO₂ avoided, list of nearby recyclers, pickup booking and green points."],
+ ["AI/ML details (data, processing, output)", "Data: labelled images of e-waste items in categories like smartphone, laptop, tablet, battery, charger/cable, CRT monitor.\nProcessing: images resized to 224×224, augmented (rotation, flip, brightness); a pre-trained MobileNetV2 is fine-tuned on these classes and evaluated with accuracy and confusion matrix.\nExpected output: predicted device category with a confidence score, which feeds the rule engine."],
+ ["6. Expected environmental benefits", "1. Keeps toxic substances like lead, mercury, cadmium and battery chemicals out of landfills, soil and water.\n2. Recovers valuable metals (copper, gold, silver, cobalt), which reduces the need for new mining.\n3. Extends device life through reuse and repair, which avoids the emissions of manufacturing new devices.\n4. Diverts e-waste away from informal burning and acid-stripping, reducing air pollution and health risks.\n5. Prevents battery fires in garbage trucks and dumps by flagging damaged batteries early."],
+ ["7. Link to prototype / architecture / flowchart", "Prototype, flowchart and architecture: [paste this page's link here]"]
+];
+$("answers").innerHTML = `<h2>Ready-to-paste answers</h2><p class="note">Tap Copy on each answer and paste it into the Google Form.</p>` +
+ ANS.map((a,i)=>`<div class="q"><div class="qhead"><h3>${a[0]}</h3><button class="btn sm alt" data-c="${i}" id="copy${i}">Copy</button></div><p class="ans" id="ans${i}">${a[1]}</p></div>`).join("");
+document.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{
+  const i=+b.dataset.c, t=ANS[i][1];
+  const ok=()=>{b.textContent="Copied"; setTimeout(()=>b.textContent="Copy",1500);};
+  const fallback=()=>{const r=document.createRange(); r.selectNodeContents($("ans"+i)); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="Selected";};
+  try{ navigator.clipboard.writeText(t).then(ok,fallback); }catch(e){ fallback(); }
+}));
+
+/* routing */
+function route(){
+  const v = (location.hash||"#app").slice(1);
+  const view = ["app","how","report"].includes(v) ? v : "app";
+  ["app","how","report"].forEach(x=>$("v-"+x).hidden = x!==view);
+  document.querySelectorAll("nav.tabs a").forEach(a=>{ if(a.dataset.v===view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+}
+addEventListener("hashchange", route); route();
+</script>
+
+</body></html>
